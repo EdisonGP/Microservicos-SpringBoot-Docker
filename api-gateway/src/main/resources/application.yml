@@ -1,0 +1,57 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        # Core Service Routes
+        - id: core_service_teams
+          uri: ${CORE_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/teams/**
+        - id: core_service_players
+          uri: ${CORE_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/players/**
+        - id: core_service_matches
+          uri: ${CORE_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/matches/**
+
+        # Match Service Routes
+        - id: match-service-events
+          uri: ${MATCH_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/events/**
+        - id: match-service-results
+          uri: ${MATCH_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/results/**
+        - id: match-service-referees
+          uri: ${MATCH_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/referees/**
+
+        # Finance Service Routes
+        - id: finance_service_fines
+          uri: ${FINANCE_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/fines/**
+        - id: finance_service_payments
+          uri: ${FINANCE_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/payments/**
+
+      globalcors:
+        cors-configurations:
+          "[/**]":
+            allowedOrigins: "http://localhost" # Puerto 80 (Docker frontend)
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+            allowedHeaders: "*"

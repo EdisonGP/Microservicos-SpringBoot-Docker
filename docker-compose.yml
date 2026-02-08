@@ -1,0 +1,88 @@
+services:
+  db:
+    image: postgres:14-alpine # ⬅️ Descarga imagen desde Docker Hub
+    container_name: liga-db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh
+    networks:
+      - liga-network
+
+  core-service:
+    build: ./core_service # ⬅️ Busca Dockerfile en esta carpeta
+    container_name: core-service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/core_service
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+    depends_on:
+      - db
+    networks:
+      - liga-network
+
+  match-service:
+    build: ./match_service # ⬅️ Busca Dockerfile en esta carpeta
+    container_name: match-service
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/match_service
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+      - CORE_SERVICE_URL=http://api-gateway:8080/api
+      - FINANCE_SERVICE_URL=http://api-gateway:8080/api/fines
+    depends_on:
+      - db
+    networks:
+      - liga-network
+
+  finance-service:
+    build: ./finance_service # ⬅️ Busca Dockerfile en esta carpeta
+    container_name: finance-service
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/finance_service
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+    depends_on:
+      - db
+    networks:
+      - liga-network
+
+  api-gateway:
+    build: ./api-gateway # ⬅️ Busca Dockerfile en esta carpeta
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      # We need to tell the gateway where to find the internal services
+      - CORE_SERVICE_URL=http://core-service:8081
+      - MATCH_SERVICE_URL=http://match-service:8082
+      - FINANCE_SERVICE_URL=http://finance-service:8083
+    depends_on:
+      - core-service
+      - match-service
+      - finance-service
+    networks:
+      - liga-network
+
+  frontend:
+    build: ./administracion-liga-react # ⬅️ Busca Dockerfile en esta carpeta
+    container_name: liga-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - liga-network
+
+networks:
+  liga-network:
+    driver: bridge
