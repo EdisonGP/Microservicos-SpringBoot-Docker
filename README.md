@@ -38,7 +38,7 @@ La forma más rápida y recomendada de ejecutar todo el ecosistema es utilizando
 1. **Clonar el repositorio**:
 
    ```bash
-   git clone https://github.com/EdisonGP/microservicios.git
+   git clone https://github.com/EdisonGP/Microservicos-SpringBoot-Docker.git
    cd microservicios
    ```
 
